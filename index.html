@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prathamesh Warwatkar — Software Engineer, AI Agents &amp; RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0e12;
+  --panel:#101720;
+  --panel-2:#141d28;
+  --line:rgba(237,237,231,0.10);
+  --text:#e9ece9;
+  --text-dim:#9aa5ac;
+  --cyan:#39e6c4;
+  --amber:#ffb454;
+  --violet:#8b8cf7;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+a{color:inherit;text-decoration:none;}
+::selection{background:var(--cyan);color:var(--ink);}
+
+/* Layout helpers */
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px;}
+section{position:relative;}
+
+/* Nav */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  backdrop-filter:blur(10px);
+  background:rgba(10,14,18,0.72);
+  border-bottom:1px solid var(--line);
+}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;}
+.logo{font-family:'Space Grotesk';font-weight:700;font-size:18px;letter-spacing:0.02em;display:flex;align-items:center;gap:8px;}
+.logo .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
+nav ul{display:flex;gap:34px;list-style:none;}
+nav a{font-size:14px;color:var(--text-dim);transition:color .2s;position:relative;}
+nav a:hover{color:var(--text);}
+nav a:focus-visible, a:focus-visible, button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px;}
+.nav-cta{
+  border:1px solid var(--line);padding:8px 16px;border-radius:8px;font-size:13px;
+  color:var(--text) !important; transition:border-color .2s, background .2s;
+}
+.nav-cta:hover{border-color:var(--cyan);background:rgba(57,230,196,0.08);}
+.nav-toggle{display:none;background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;}
+
+/* Hero */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding-top:90px;
+  position:relative;
+}
+#graph-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  opacity:0.55;
+  mask-image:linear-gradient(to bottom, black 55%, transparent 96%);
+}
+.hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr 0.85fr;gap:48px;align-items:center;width:100%;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono';font-size:12.5px;color:var(--cyan);
+  border:1px solid rgba(57,230,196,0.35);background:rgba(57,230,196,0.06);
+  padding:6px 12px;border-radius:100px;margin-bottom:22px;
+}
+.eyebrow .pulse{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.3);}}
+.hero h1{
+  font-size:clamp(38px, 5.4vw, 66px);
+  font-weight:700;
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  margin-bottom:22px;
+}
+.hero h1 .accent{color:var(--cyan);}
+.hero p.sub{
+  font-size:18px;color:var(--text-dim);max-width:520px;margin-bottom:34px;
+}
+.hero p.sub strong{color:var(--text);font-weight:600;}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 24px;border-radius:9px;font-size:14.5px;font-weight:600;
+  transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  cursor:pointer;border:none;
+}
+.btn-primary{background:var(--cyan);color:#06201a;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(57,230,196,0.55);}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:transparent;}
+.btn-ghost:hover{border-color:var(--text-dim);transform:translateY(-2px);}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;}
+.hstat b{font-family:'Space Grotesk';font-size:26px;display:block;}
+.hstat span{font-size:12.5px;color:var(--text-dim);}
+
+/* Hero visual: terminal card */
+.term{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+}
+.term-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel-2);}
+.term-bar span{width:10px;height:10px;border-radius:50%;background:#3a4552;}
+.term-bar .tag{margin-left:auto;font-family:'JetBrains Mono';font-size:11px;color:var(--text-dim);}
+.term-body{padding:22px 20px;font-family:'JetBrains Mono';font-size:13px;color:#c7d0d4;}
+.term-body .l1{color:var(--violet);}
+.term-body .l2{color:var(--amber);}
+.term-body .k{color:var(--cyan);}
+.term-body .c{color:var(--text-dim);}
+.term-body div{margin-bottom:9px;white-space:pre-wrap;}
+.blink{display:inline-block;width:7px;height:14px;background:var(--cyan);vertical-align:middle;animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+
+/* Section headers */
+.sec-head{margin-bottom:52px;max-width:640px;}
+.sec-eyebrow{font-family:'JetBrains Mono';font-size:12.5px;color:var(--cyan);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:14px;}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;letter-spacing:-0.01em;}
+.sec-head p{color:var(--text-dim);margin-top:14px;font-size:16px;max-width:560px;}
+
+section.pad{padding:110px 0;}
+.divider{height:1px;background:var(--line);width:100%;}
+
+/* Experience */
+.exp-card{
+  border:1px solid var(--line);border-radius:var(--radius);padding:34px 32px;
+  background:linear-gradient(180deg, var(--panel), rgba(16,23,32,0.4));
+  margin-bottom:24px;position:relative;overflow:hidden;
+}
+.exp-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),transparent);
+}
+.exp-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
+.exp-role{font-size:20px;font-weight:600;font-family:'Space Grotesk';}
+.exp-meta{font-family:'JetBrains Mono';font-size:12px;color:var(--text-dim);}
+.exp-org{color:var(--cyan);font-size:14px;margin-bottom:18px;font-weight:500;}
+.proj{margin-bottom:22px;padding-bottom:22px;border-bottom:1px dashed var(--line);}
+.proj:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.proj h4{font-size:15.5px;margin-bottom:8px;color:var(--text);font-weight:600;}
+.proj p{color:var(--text-dim);font-size:14.5px;margin-bottom:10px;}
+.proj p b{color:var(--text);font-weight:600;}
+.tags{display:flex;flex-wrap:wrap;gap:7px;}
+.tag{
+  font-family:'JetBrains Mono';font-size:11px;color:var(--text-dim);
+  border:1px solid var(--line);padding:4px 9px;border-radius:6px;background:rgba(255,255,255,0.02);
+}
+
+/* Impact metrics row */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:8px;}
+.metric{background:var(--panel);padding:26px 20px;text-align:center;}
+.metric b{font-family:'Space Grotesk';font-size:30px;display:block;color:var(--cyan);}
+.metric span{font-size:12.5px;color:var(--text-dim);display:block;margin-top:6px;}
+
+/* Skills */
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.skill-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:var(--panel);}
+.skill-card h3{font-size:15px;margin-bottom:16px;color:var(--amber);font-family:'JetBrains Mono';text-transform:uppercase;letter-spacing:0.04em;font-weight:500;}
+.skill-card .tags{gap:8px;}
+
+/* Projects */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.pcard{
+  border:1px solid var(--line);border-radius:var(--radius);padding:30px;background:var(--panel);
+  transition:border-color .2s, transform .2s;
+}
+.pcard:hover{border-color:rgba(57,230,196,0.4);transform:translateY(-3px);}
+.pcard .icon{width:40px;height:40px;border-radius:10px;background:rgba(57,230,196,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:var(--cyan);}
+.pcard h3{font-size:18px;margin-bottom:10px;}
+.pcard p{color:var(--text-dim);font-size:14.5px;margin-bottom:16px;}
+.pcard a.link{font-size:13px;color:var(--cyan);font-family:'JetBrains Mono';display:inline-flex;align-items:center;gap:6px;}
+
+/* Awards / Certs */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.list-card{border:1px solid var(--line);border-radius:var(--radius);padding:28px;background:var(--panel);}
+.list-card h3{font-size:14px;font-family:'JetBrains Mono';color:var(--cyan);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:18px;}
+.list-item{display:flex;gap:14px;margin-bottom:18px;}
+.list-item:last-child{margin-bottom:0;}
+.list-item .badge{color:var(--amber);font-size:18px;line-height:1;}
+.list-item p{font-size:14.5px;color:var(--text-dim);}
+.list-item p b{color:var(--text);}
+
+/* Footer / contact */
+.contact{
+  text-align:center;padding:120px 0 80px;
+}
+.contact h2{font-size:clamp(30px,5vw,52px);margin-bottom:20px;letter-spacing:-0.02em;}
+.contact p{color:var(--text-dim);max-width:480px;margin:0 auto 36px;font-size:16px;}
+.contact-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
+footer{border-top:1px solid var(--line);padding:26px 0;}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--text-dim);}
+
+/* Reveal on scroll */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+@media (max-width:900px){
+  .hero-inner{grid-template-columns:1fr;}
+  .hero{padding-top:110px;}
+  .pgrid, .skill-grid, .two-col, .metrics{grid-template-columns:1fr;}
+  nav ul{display:none;}
+  .nav-toggle{display:block;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>PW<span style="color:var(--text-dim);font-weight:400;">.dev</span></div>
+    <nav><ul>
+      <li><a href="#work">Experience</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#awards">Awards</a></li>
+    </ul></nav>
+    <a class="nav-cta" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <canvas id="graph-canvas"></canvas>
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow"><span class="pulse"></span>OPEN TO NEW OPPORTUNITIES</div>
+      <h1>Building software that <span class="accent">retrieves, reasons,</span> and ships to production.</h1>
+      <p class="sub">I'm <strong>Prathamesh Warwatkar</strong>, a Software Engineer at Atlas Copco Group building AI agents, RAG pipelines, and multi‑LLM systems used by <strong>150+ enterprise users</strong> worldwide.</p>
+      <div class="hero-ctas">
+        <a href="#work" class="btn btn-primary">View my work ↓</a>
+        <a href="mailto:warwatkarprathamesh@gmail.com" class="btn btn-ghost">Say hello</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><b>1.5+ yrs</b><span>Professional experience</span></div>
+        <div class="hstat"><b>150+</b><span>Active platform users</span></div>
+        <div class="hstat"><b>3</b><span>AI platforms shipped</span></div>
+        <div class="hstat"><b>2nd</b><span>Place, Bridgestone Hackathon</span></div>
+      </div>
+    </div>
+    <div class="term reveal">
+      <div class="term-bar"><span></span><span></span><span></span><div class="tag">router.ts</div></div>
+      <div class="term-body">
+        <div><span class="c">// AI Model Router — pick best LLM for the task</span></div>
+        <div><span class="l1">const</span> engineer = {</div>
+        <div>&nbsp;&nbsp;name: <span class="l2">"Prathamesh Warwatkar"</span>,</div>
+        <div>&nbsp;&nbsp;role: <span class="l2">"Software Engineer"</span>,</div>
+        <div>&nbsp;&nbsp;stack: [<span class="l2">"React"</span>, <span class="l2">".NET"</span>, <span class="l2">"RAG"</span>, <span class="l2">"LangChain"</span>],</div>
+        <div>&nbsp;&nbsp;focus: <span class="k">"Agentic AI"</span>,</div>
+        <div>&nbsp;&nbsp;impact: <span class="l2">"70–80% research time saved"</span></div>
+        <div>};</div>
+        <div><span class="k">deploy</span>(engineer)<span class="blink"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider wrap" style="max-width:1120px;"></div>
+
+<section class="pad" id="work">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">01 — Experience</div>
+      <h2>Where the work happened</h2>
+      <p>Eighteen months turning ambiguous AI ideas into platforms real teams rely on every day — from SEO research to model routing to campaign content.</p>
+    </div>
+
+    <div class="exp-card reveal">
+      <div class="exp-head">
+        <div>
+          <div class="exp-role">Software Engineer</div>
+          <div class="exp-org">Atlas Copco Group · Pune</div>
+        </div>
+        <div class="exp-meta">JAN 2025 — JUL 2026</div>
+      </div>
+
+      <div class="proj">
+        <h4>Content Intelligence Hub — AI‑Powered SEO Optimization Platform</h4>
+        <p>Built an end‑to‑end platform automating competitor analysis and SEO brief generation for marketing teams, using <b>RAG, vector embeddings, and Chroma DB</b> for multilingual, source‑grounded content strategy.</p>
+        <p><b>Impact:</b> cut SEO research effort by <b>70–80%</b>, grew adoption from 20 → <b>150+ users</b>, and enabled commercialization across global enterprise customers.</p>
+        <div class="tags">
+          <span class="tag">React</span><span class="tag">Azure OpenAI</span><span class="tag">RAG</span><span class="tag">Chroma DB</span><span class="tag">.NET</span><span class="tag">Google Search Console API</span>
+        </div>
+      </div>
+
+      <div class="proj">
+        <h4>AI Model Router — Intelligent LLM Selection Platform</h4>
+        <p>Promoted from Intern to Software Engineer, then built a <b>Factory Pattern</b> routing framework that auto‑selects the optimal LLM by task complexity, cost, latency, and context window — with zero application code changes.</p>
+        <p><b>Impact:</b> centralized model metadata across providers, lowered AI infrastructure costs, and cut manual model‑selection effort.</p>
+        <div class="tags">
+          <span class="tag">TypeScript</span><span class="tag">Multi‑LLM Orchestration</span><span class="tag">C#</span><span class="tag">.NET</span><span class="tag">REST APIs</span>
+        </div>
+      </div>
+
+      <div class="proj">
+        <h4>Social Media Post Generator — AI Campaign Content Platform</h4>
+        <p>Shipped a platform generating multilingual social content from documents, websites, videos, and prompts using <b>Whisper AI</b> and <b>Azure Document Intelligence</b> — up to 6 campaign posts across 7 languages.</p>
+        <p><b>Impact:</b> reduced content creation costs by <b>30–40%</b> for marketing teams.</p>
+        <div class="tags">
+          <span class="tag">Whisper AI</span><span class="tag">Azure OpenAI</span><span class="tag">Prompt Engineering</span><span class="tag">.NET</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics reveal">
+      <div class="metric"><b>70–80%</b><span>SEO research time saved</span></div>
+      <div class="metric"><b>150+</b><span>Enterprise users onboarded</span></div>
+      <div class="metric"><b>30–40%</b><span>Lower content creation cost</span></div>
+      <div class="metric"><b>7</b><span>Languages supported</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider wrap" style="max-width:1120px;"></div>
+
+<section class="pad" id="skills">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">02 — Skills</div>
+      <h2>The toolkit behind the platforms</h2>
+      <p>Full‑stack fluency with a deep specialization in applied AI — from prompt engineering to production‑grade orchestration.</p>
+    </div>
+    <div class="skill-grid">
+      <div class="skill-card reveal">
+        <h3>Languages &amp; Web</h3>
+        <div class="tags">
+          <span class="tag">C#</span><span class="tag">TypeScript</span><span class="tag">JavaScript</span><span class="tag">Python</span><span class="tag">C / C++</span><span class="tag">HTML / CSS</span><span class="tag">React</span><span class="tag">.NET</span><span class="tag">Node.js</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Applied AI</h3>
+        <div class="tags">
+          <span class="tag">LLMs</span><span class="tag">Agentic AI</span><span class="tag">RAG</span><span class="tag">Vector Embeddings</span><span class="tag">LangChain</span><span class="tag">LangGraph</span><span class="tag">Crew AI</span><span class="tag">Prompt Engineering</span><span class="tag">Whisper</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Data &amp; Cloud</h3>
+        <div class="tags">
+          <span class="tag">SQL Server</span><span class="tag">MongoDB</span><span class="tag">Entity Framework</span><span class="tag">Azure OpenAI</span><span class="tag">Azure Function Apps</span><span class="tag">Microsoft Entra ID</span><span class="tag">Application Insights</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Engineering Practice</h3>
+        <div class="tags">
+          <span class="tag">Clean Architecture</span><span class="tag">SOLID</span><span class="tag">Design Patterns</span><span class="tag">OOP</span><span class="tag">Git / GitHub</span><span class="tag">Azure DevOps</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Search &amp; Retrieval</h3>
+        <div class="tags">
+          <span class="tag">Similarity Search</span><span class="tag">Chroma DB</span><span class="tag">TOON</span><span class="tag">Google Search Console API</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Currently Exploring</h3>
+        <div class="tags">
+          <span class="tag">Multi‑agent orchestration</span><span class="tag">Evaluation frameworks</span><span class="tag">Cost‑aware routing</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider wrap" style="max-width:1120px;"></div>
+
+<section class="pad" id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">03 — Personal Projects</div>
+      <h2>What I build after hours</h2>
+      <p>Side projects that push into autonomous agents and full‑stack product thinking.</p>
+    </div>
+    <div class="pgrid">
+      <div class="pcard reveal">
+        <div class="icon">◆</div>
+        <h3>AI News Agent</h3>
+        <p>An autonomous agent built with Python and LangChain that scrapes, summarizes, and prioritizes the latest AI news — then delivers a personalized daily digest straight to WhatsApp via the Twilio API. No manual tracking required.</p>
+        <div class="tags" style="margin-bottom:16px;">
+          <span class="tag">Python</span><span class="tag">LangChain</span><span class="tag">Agentic AI</span><span class="tag">Twilio API</span>
+        </div>
+      </div>
+      <div class="pcard reveal">
+        <div class="icon">◆</div>
+        <h3>Idea Management Platform</h3>
+        <p>A full‑stack platform with role‑based dashboards built at the Bridgestone Hackathon, replacing manual employee‑innovation workflows with a streamlined submission → review → approval pipeline.</p>
+        <div class="tags" style="margin-bottom:16px;">
+          <span class="tag">Full‑Stack</span><span class="tag">Role‑Based Access</span><span class="tag">Hackathon Build</span>
+        </div>
+        <a class="link" href="https://github.com/Prathamesh-Warwatkar/IdeaManagementPlatform" target="_blank" rel="noopener">View repository →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider wrap" style="max-width:1120px;"></div>
+
+<section class="pad" id="awards">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">04 — Awards &amp; Credentials</div>
+      <h2>Recognition &amp; education</h2>
+    </div>
+    <div class="two-col">
+      <div class="list-card reveal">
+        <h3>Awards</h3>
+        <div class="list-item"><div class="badge">🏆</div><p><b>2nd Place, Bridgestone Hackathon</b> — MindSpark, COEP Pune, among 100+ participating teams.</p></div>
+        <div class="list-item"><div class="badge">★</div><p><b>Product Delivery Recognition</b> — Atlas Copco Group, plus internal hackathon participation.</p></div>
+      </div>
+      <div class="list-card reveal">
+        <h3>Certification &amp; Education</h3>
+        <div class="list-item"><div class="badge">✓</div><p><b>Prompt Engineering Certification</b> — <a href="https://freeacademy.ai/verify/FA-2026-MPE-PU69OL" target="_blank" rel="noopener" style="color:var(--cyan);">verify credential →</a></p></div>
+        <div class="list-item"><div class="badge">🎓</div><p><b>B.Tech, Mechanical Engineering</b> — Walchand College of Engineering, Sangli (2021–2025)</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="sec-eyebrow reveal" style="text-align:center;">05 — Contact</div>
+    <h2 class="reveal">Let's build something<br/>that ships.</h2>
+    <p class="reveal">Open to Software Engineer / AI Engineer roles. I reply fast — email is the best way to reach me.</p>
+    <div class="contact-links reveal">
+      <a class="btn btn-primary" href="mailto:warwatkarprathamesh@gmail.com">warwatkarprathamesh@gmail.com</a>
+      <a class="btn btn-ghost" href="tel:+917710831847">+91 7710831847</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Prathamesh Warwatkar</div>
+    <div class="mono">Built with intent, not templates.</div>
+  </div>
+</footer>
+
+<script>
+// Reveal on scroll
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Hero network graph — nodes/edges evoking vector embeddings & similarity search
+const canvas = document.getElementById('graph-canvas');
+const ctx = canvas.getContext('2d');
+let W,H,nodes=[];
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize(){
+  W = canvas.width = canvas.offsetWidth * devicePixelRatio;
+  H = canvas.height = canvas.offsetHeight * devicePixelRatio;
+}
+function initNodes(){
+  const count = Math.min(46, Math.floor((canvas.offsetWidth*canvas.offsetHeight)/26000));
+  nodes = Array.from({length:count},()=>({
+    x: Math.random()*W, y: Math.random()*H,
+    vx:(Math.random()-0.5)*0.25*devicePixelRatio, vy:(Math.random()-0.5)*0.25*devicePixelRatio,
+    r: (Math.random()*1.6+1.2)*devicePixelRatio
+  }));
+}
+function step(){
+  ctx.clearRect(0,0,W,H);
+  const linkDist = 150*devicePixelRatio;
+  for(let i=0;i<nodes.length;i++){
+    const n = nodes[i];
+    if(!prefersReduced){ n.x+=n.vx; n.y+=n.vy; }
+    if(n.x<0||n.x>W) n.vx*=-1;
+    if(n.y<0||n.y>H) n.vy*=-1;
+    for(let j=i+1;j<nodes.length;j++){
+      const m = nodes[j];
+      const dx=n.x-m.x, dy=n.y-m.y, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<linkDist){
+        ctx.strokeStyle = `rgba(57,230,196,${(1-d/linkDist)*0.28})`;
+        ctx.lineWidth = 1*devicePixelRatio;
+        ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(m.x,m.y); ctx.stroke();
+      }
+    }
+  }
+  nodes.forEach(n=>{
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(139,140,247,0.85)';
+    ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fill();
+  });
+  if(!prefersReduced) requestAnimationFrame(step);
+}
+window.addEventListener('resize', ()=>{ resize(); initNodes(); });
+resize(); initNodes(); step();
+</script>
+
+</body>
+</html>
